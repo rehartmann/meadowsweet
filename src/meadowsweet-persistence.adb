@@ -2,7 +2,6 @@ with Ada.Containers;
 with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
-with Meadowsweet.Persistence;
 with Util.Beans.Objects.Vectors;
 with Meadowsweet.Persistence.Queries;
 with Meadowsweet.Beans;
@@ -16,16 +15,6 @@ package body Meadowsweet.Persistence is
    use Util.Beans.Basic;
    use Util.Beans.Objects.Vectors;
    use Meadowsweet.Beans;
-
-   Null_Mapping : constant Bean_Mapping :=
-     (Property_Path => Null_Unbounded_String,
-      Property_Type => TYPE_NULL,
-      Is_Primary_Key => False,
-      Is_Auto_Generated => False,
-      Table => Null_Unbounded_String,
-      Column => Null_Unbounded_String,
-      Factory => null,
-      Target_Column => Null_Unbounded_String);
 
    function Mapping
      (Property_Path : String;
@@ -363,10 +352,10 @@ package body Meadowsweet.Persistence is
       Do_Merge (Composite_Bean'Class (Target), Composite_Bean'Class (Source));
    end Merge;
 
-  function Find_Primary_Key_Mapping_By_Table
+   function Find_Primary_Key_Mapping_By_Table
      (Mappings : Bean_Mappings;
       Table_Name : String)
-         return Natural is
+      return Natural is
    begin
       for I in Mappings'Range loop
          if Mappings (I).Is_Primary_Key
@@ -454,7 +443,6 @@ package body Meadowsweet.Persistence is
          J : Natural := 1;
          Mapping_Index : Natural;
          Value : Object;
-         Key_Mapping_Index : Natural;
       begin
          for I in Property_Names'Range loop
             Mapping_Index := Find_Mapping
@@ -467,7 +455,7 @@ package body Meadowsweet.Persistence is
                        /= Null_Unbounded_String)
             then
                Value := Bean.Get_Value (To_String (Property_Names (I)));
-               Params (J) := To_Parameter (Bean_Value_To_Key(
+               Params (J) := To_Parameter (Bean_Value_To_Key (
                                            Value, Mapping_Index, Mappings));
                J := J + 1;
             end if;
@@ -500,7 +488,7 @@ package body Meadowsweet.Persistence is
                                       Table_Name : String)
                                       return String
    is
-      Mapping_Index : Natural := Find_Primary_Key_Mapping_By_Table
+      Mapping_Index : constant Natural := Find_Primary_Key_Mapping_By_Table
         (Mappings, Table_Name);
    begin
       return (if Mapping_Index = 0 then ""
@@ -568,7 +556,7 @@ package body Meadowsweet.Persistence is
                     /= Null_Unbounded_String)
          then
             Value := Bean.Get_Value (To_String (Property_Names (I)));
-            Params (J) := To_Parameter (Bean_Value_To_Key(
+            Params (J) := To_Parameter (Bean_Value_To_Key (
                                         Value, Mapping_Index, Mappings));
             J := J + 1;
          end if;
@@ -611,12 +599,11 @@ package body Meadowsweet.Persistence is
       end if;
    end Delete;
 
-   package body Tables is
+   package body Custom_Bean_Persistence is
 
       procedure Insert
         (DB : Database_Connection;
          Table_Name : String;
-         Mappings : Bean_Mappings;
          Bean : Bean_Type'Class) is
       begin
          Meadowsweet.Persistence.Insert (DB, Table_Name, Mappings, Bean);
@@ -625,7 +612,6 @@ package body Meadowsweet.Persistence is
       procedure Update
         (DB : Database_Connection;
          Table_Name : String;
-         Mappings : Bean_Mappings;
          Bean : Bean_Type'Class) is
       begin
          Meadowsweet.Persistence.Update (DB, Table_Name, Mappings, Bean);
@@ -634,25 +620,24 @@ package body Meadowsweet.Persistence is
       procedure Delete
         (DB : GNATCOLL.SQL.Exec.Database_Connection;
          Table_Name : String;
-         Mappings : Bean_Mappings;
          Key : Integer) is
       begin
          Meadowsweet.Persistence.Delete (DB, Table_Name, Mappings, Key);
       end Delete;
 
-      function Get
+      procedure Get
         (DB : Database_Connection;
          SQL : String;
          Params : SQL_Parameters := No_Parameters;
          From_Cursor : not null access function
            (R : GNATCOLL.SQL.Exec.Forward_Cursor'Class)
-           return Bean_Type)
-         return Bean_Type
+           return Bean_Type;
+         Result : out Bean_Type;
+         Found : out Boolean)
       is
          R : GNATCOLL.SQL.Exec.Forward_Cursor;
          P : constant Prepared_Statement :=
            GNATCOLL.SQL.Exec.Prepare (SQL, On_Server => True);
-         Result : Bean_Type;
       begin
          R.Fetch (DB, P, Params);
          if not Success (DB) then
@@ -664,28 +649,32 @@ package body Meadowsweet.Persistence is
             if Has_Row (R) then
                raise Persistence_Error with "more than one object found";
             end if;
-            return Result;
+            Found := True;
+         else
+            Found := False;
          end if;
-         raise Persistence_Error with "no object found";
       end Get;
 
-      function Get
+      procedure Get_By_Key
         (DB : GNATCOLL.SQL.Exec.Database_Connection;
          Table_Name : String;
-         Mappings : Bean_Mappings;
          Key : Integer;
          From_Cursor : not null access function
            (R : GNATCOLL.SQL.Exec.Forward_Cursor'Class)
-           return Bean_Type)
-         return Bean_Type
+           return Bean_Type;
+         Result : out Bean_Type;
+         Found : out Boolean)
       is
          Primary_Key : constant String := Get_Primary_Key (Mappings);
       begin
-         return Get (DB, "SELECT * FROM " & Table_Name & " WHERE "
-                          & Primary_Key & " =" & DB.Parameter_String (1, ""),
-                     (1 => +Key),
-                     From_Cursor);
-      end Get;
+         Get (DB => DB,
+              SQL => "SELECT * FROM " & Table_Name & " WHERE "
+              & Primary_Key & " =" & DB.Parameter_String (1, ""),
+              Params => (1 => +Key),
+              From_Cursor => From_Cursor,
+              Result => Result,
+              Found => Found);
+      end Get_By_Key;
 
       function Get
         (DB : Database_Connection;
@@ -782,7 +771,6 @@ package body Meadowsweet.Persistence is
          Order : Order_Spec := No_Order;
          Limit : Integer := No_Limit;
          Offset : Integer := 0;
-         Mappings : Bean_Mappings;
          Params : GNATCOLL.SQL.Exec.SQL_Parameters
          := GNATCOLL.SQL.Exec.No_Parameters)
          return Bean_Array
@@ -1023,7 +1011,7 @@ package body Meadowsweet.Persistence is
          end;
       end Get;
 
-   end Tables;
+   end Custom_Bean_Persistence;
 
    function Max_Parameter_No (Self : Expression_Impl)
                               return Natural is

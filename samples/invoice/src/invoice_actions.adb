@@ -51,13 +51,15 @@ package body Invoice_Actions is
    is
       Id : Positive;
       C : Customer;
+      Found : Boolean;
    begin
       Id := Positive'Value (Meadowsweet.Get_Path_Parameter (Request, "id"));
-      C := Invoice_DB.Get (Id);
-      Renderer.Render_Response ("views/customers-show.html", C, Response);
-   exception
-      when Constraint_Error =>
+      Invoice_DB.Get (Id, C, Found);
+      if Found then
+         Renderer.Render_Response ("views/customers-show.html", C, Response);
+      else
          Response.Send_Error (Servlet.Responses.SC_NOT_FOUND);
+      end if;
    end Customers_Show;
 
    procedure Customers_Delete

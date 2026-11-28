@@ -31,7 +31,9 @@ package Invoice_DB is
 
    type Customer_Access is access all Customer;
 
-   function Get (Id : Positive) return Customer;
+   procedure Get (Id : Positive;
+                  Result : out Customer;
+                  Found : out Boolean);
 
    package Customer_Vectors is new Ada.Containers.Vectors
      (Index_Type => Positive,

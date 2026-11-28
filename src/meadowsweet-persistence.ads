@@ -96,31 +96,33 @@ package Meadowsweet.Persistence is
 
       type Bean_Type is new Meadowsweet.Inspectable_Bean with private;
 
-   package Tables is
+      Mappings : Bean_Mappings := No_Mappings;
+
+   package Custom_Bean_Persistence is
 
       type Bean_Array is array (Positive range <>) of Bean_Type;
 
       --  Reads a single record from the table Table_Name by key.
-      function Get
+      procedure Get_By_Key
         (DB : GNATCOLL.SQL.Exec.Database_Connection;
          Table_Name : String;
-         Mappings : Bean_Mappings;
          Key : Integer;
          From_Cursor : not null access function
            (R : GNATCOLL.SQL.Exec.Forward_Cursor'Class)
-           return Bean_Type)
-         return Bean_Type;
+           return Bean_Type;
+         Result : out Bean_Type;
+         Found : out Boolean);
 
       --  Reads a single record using an SQL query and parameters.
-      function Get
-        (DB : GNATCOLL.SQL.Exec.Database_Connection;
-         SQL : String;
-         Params : GNATCOLL.SQL.Exec.SQL_Parameters
-         := GNATCOLL.SQL.Exec.No_Parameters;
-         From_Cursor : not null access function
-           (R : GNATCOLL.SQL.Exec.Forward_Cursor'Class)
-           return Bean_Type)
-         return Bean_Type;
+      --  function Get
+      --    (DB : GNATCOLL.SQL.Exec.Database_Connection;
+      --     SQL : String;
+      --     Params : GNATCOLL.SQL.Exec.SQL_Parameters
+      --     := GNATCOLL.SQL.Exec.No_Parameters;
+      --     From_Cursor : not null access function
+      --       (R : GNATCOLL.SQL.Exec.Forward_Cursor'Class)
+      --       return Bean_Type)
+      --     return Bean_Type;
 
       --  Reads records using an SQL query and parameters and
       --  returns them as an array of beans.
@@ -165,7 +167,6 @@ package Meadowsweet.Persistence is
          Order : Order_Spec := No_Order;
          Limit : Integer := No_Limit;
          Offset : Integer := 0;
-         Mappings : Bean_Mappings;
          Params : GNATCOLL.SQL.Exec.SQL_Parameters
          := GNATCOLL.SQL.Exec.No_Parameters)
          return Bean_Array;
@@ -174,24 +175,21 @@ package Meadowsweet.Persistence is
       procedure Insert
         (DB : GNATCOLL.SQL.Exec.Database_Connection;
          Table_Name : String;
-         Mappings : Bean_Mappings;
          Bean : Bean_Type'Class);
 
       --  Updates a single record using the primary key.
       procedure Update
         (DB : GNATCOLL.SQL.Exec.Database_Connection;
          Table_Name : String;
-         Mappings : Bean_Mappings;
          Bean : Bean_Type'Class);
 
       --  Deletes a single record using the primary key.
       procedure Delete
         (DB : GNATCOLL.SQL.Exec.Database_Connection;
          Table_Name : String;
-         Mappings : Bean_Mappings;
          Key : Integer);
 
-   end Tables;
+   end Custom_Bean_Persistence;
 
    Persistence_Error : exception;
 

@@ -29,8 +29,9 @@ package body Phonebook_DB is
       return Result;
    end Address_From_Cursor;
 
-   package Address_Persistence is new Tables
-     (Bean_Type => Address_Entry);
+   package Address_Persistence is new Custom_Bean_Persistence
+     (Bean_Type => Address_Entry,
+      Mappings => Mappings);
 
    DB_Descr : constant GNATCOLL.SQL.Exec.Database_Description
      := GNATCOLL.SQL.Postgres.Setup
@@ -71,9 +72,12 @@ package body Phonebook_DB is
    function Get (Id : Positive) return Address_Entry is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
+      Result : Address_Entry;
+      Found : Boolean;
    begin
-      return Address_Persistence.Get
-        (DB, "addresses", Mappings, Id, Address_From_Cursor'Access);
+      Address_Persistence.Get_By_Key
+        (DB, "addresses", Id, Address_From_Cursor'Access, Result, Found);
+      return Result;
    end Get;
 
    function Get_All return Address_Entry_Vectors.Vector is
@@ -97,21 +101,21 @@ package body Phonebook_DB is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      Address_Persistence.Insert (DB, "addresses", Mappings, E);
+      Address_Persistence.Insert (DB, "addresses", E);
    end Insert;
 
    procedure Update (E : Address_Entry'Class) is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      Address_Persistence.Update (DB, "addresses", Mappings, E);
+      Address_Persistence.Update (DB, "addresses", E);
    end Update;
 
    procedure Delete (Id : Positive) is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      Address_Persistence.Delete (DB, "addresses", Mappings, Id);
+      Address_Persistence.Delete (DB, "addresses", Id);
    end Delete;
 
 end Phonebook_DB;

@@ -71,11 +71,13 @@ package body Invoice_DB is
       return Result;
    end Customer_From_Cursor;
 
-   package Customer_Persistence is new Tables
-     (Bean_Type => Customer);
+   package Customer_Persistence is new Custom_Bean_Persistence
+     (Bean_Type => Customer,
+      Mappings => Customer_Mappings);
 
-   package Invoice_Persistence is new Tables
-     (Bean_Type => Invoice);
+   package Invoice_Persistence is new Custom_Bean_Persistence
+     (Bean_Type => Invoice,
+      Mappings => Invoice_Mappings);
 
    DB_Descr : constant GNATCOLL.SQL.Exec.Database_Description
      := GNATCOLL.SQL.Postgres.Setup
@@ -114,12 +116,16 @@ package body Invoice_DB is
       end if;
    end Set_Value;
 
-   function Get (Id : Positive) return Customer is
+   procedure Get (Id : Positive;
+                  Result : out Customer;
+                  Found : out Boolean)
+   is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      return Customer_Persistence.Get
-        (DB, "customers", Customer_Mappings, Id, Customer_From_Cursor'Access);
+      Customer_Persistence.Get_By_Key
+        (DB, "customers", Id, Customer_From_Cursor'Access,
+         Result, Found);
    end Get;
 
    function Get_All return Customer_Vectors.Vector is
@@ -144,14 +150,14 @@ package body Invoice_DB is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      Customer_Persistence.Insert (DB, "customers", Customer_Mappings, C);
+      Customer_Persistence.Insert (DB, "customers", C);
    end Insert;
 
    procedure Delete_Customer (Id : Positive) is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      Customer_Persistence.Delete (DB, "customers", Customer_Mappings, Id);
+      Customer_Persistence.Delete (DB, "customers", Id);
    end Delete_Customer;
 
    overriding function Property_Names (From : Invoice)
@@ -221,7 +227,6 @@ package body Invoice_DB is
            Where => Get_Value ("id") = Parameter (DB, 1),
            Joins => (To_Unbounded_String ("recipient"),
                      To_Unbounded_String ("items")),
-           Mappings => Invoice_Mappings,
            Params => (1 => +Id));
    begin
       if Objects'Length = 0 then
@@ -241,7 +246,6 @@ package body Invoice_DB is
            Root_Table => "invoices",
            Distinct => True,
            Joins => (1 => To_Unbounded_String ("recipient")),
-           Mappings => Invoice_Mappings,
            Order => (1 => (Name => To_Unbounded_String ("id"),
                            Direction => Asc)));
    begin
@@ -255,14 +259,14 @@ package body Invoice_DB is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      Invoice_Persistence.Insert (DB, "invoices", Invoice_Mappings, Source);
+      Invoice_Persistence.Insert (DB, "invoices", Source);
    end Insert;
 
    procedure Delete_Invoice (Id : Positive) is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      Customer_Persistence.Delete (DB, "invoices", Invoice_Mappings, Id);
+      Invoice_Persistence.Delete (DB, "invoices", Id);
    end Delete_Invoice;
 
    procedure Insert (Source : Item'Class) is
@@ -276,7 +280,7 @@ package body Invoice_DB is
       DB : constant Database_Connection
         := Tasking.Get_Task_Connection (DB_Descr);
    begin
-      Customer_Persistence.Delete (DB, "items", Invoice_Mappings, Id);
+      Invoice_Persistence.Delete (DB, "items", Id);
    end Delete_Item;
 
    procedure Update (Source : Item'Class) is

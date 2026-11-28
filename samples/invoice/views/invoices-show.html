@@ -17,7 +17,8 @@
 <td>{{ item.product }}
 <td>{{ item.quantity }}
 <td>
-<a href="/invoice/invoices/{{ id }}/items/{{ item.id}}?_method=DELETE">Delete</a>
+<a href="/invoice/invoices/{{ id }}/items/{{ item.id}}/edit?product={{ item.product }}&quantity={{ item.quantity}}">Edit</a>
+<a href="/invoice/invoices/{{ id }}/items/{{ item.id }}?_method=DELETE">Delete</a>
 {% endfor %}
 </table>
 <p><a href="/invoice/items/new?invoice-id={{ id }}">Add item</a>
