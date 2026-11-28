@@ -113,17 +113,6 @@ package Meadowsweet.Persistence is
          Result : out Bean_Type;
          Found : out Boolean);
 
-      --  Reads a single record using an SQL query and parameters.
-      --  function Get
-      --    (DB : GNATCOLL.SQL.Exec.Database_Connection;
-      --     SQL : String;
-      --     Params : GNATCOLL.SQL.Exec.SQL_Parameters
-      --     := GNATCOLL.SQL.Exec.No_Parameters;
-      --     From_Cursor : not null access function
-      --       (R : GNATCOLL.SQL.Exec.Forward_Cursor'Class)
-      --       return Bean_Type)
-      --     return Bean_Type;
-
       --  Reads records using an SQL query and parameters and
       --  returns them as an array of beans.
       function Get
