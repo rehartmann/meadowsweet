@@ -81,7 +81,7 @@ package body Meadowsweet is
      (Context : aliased in out Web_Context;
       Method : String;
       Path : String;
-      Action : Action_Access)
+      Action : not null Action_Access)
    is
       Names : Name_Vectors.Vector;
       Matcher : Pattern_Matcher (Pattern_Size);

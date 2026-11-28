@@ -47,7 +47,7 @@ package Meadowsweet is
      (Context : aliased in out Web_Context;
       Method : String;
       Path : String;
-      Action : Action_Access);
+      Action : not null Action_Access);
 
    type String_Array is array (Positive range <>) of Unbounded_String;
 
