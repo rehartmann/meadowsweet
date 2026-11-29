@@ -69,7 +69,7 @@ package Meadowsweet.Persistence is
 
    type String_Array is array (Positive range <>) of Unbounded_String;
 
-   --  Inserts a single record into the table Table_Name.
+   --  Inserts a single bean into the table Table_Name.
    procedure Insert
      (DB : GNATCOLL.SQL.Exec.Database_Connection;
       Table_Name : String;
@@ -77,7 +77,8 @@ package Meadowsweet.Persistence is
       Bean : Meadowsweet.Inspectable_Bean'Class;
       Property_Path : String := "");
 
-   --  Updates a single record using the primary key.
+   --  Updates a single bean using the primary key.
+   --  Property_Path must be provided if it is not the root bean.
    procedure Update
      (DB : GNATCOLL.SQL.Exec.Database_Connection;
       Table_Name : String;
