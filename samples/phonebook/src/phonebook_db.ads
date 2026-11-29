@@ -1,6 +1,7 @@
 with Ada.Containers;
 with Ada.Containers.Vectors;
 with Meadowsweet;
+with Meadowsweet.Beans;
 with Ada.Strings.Unbounded;
 with Util.Beans.Objects;
 
@@ -9,7 +10,7 @@ package Phonebook_DB is
    use Ada.Strings.Unbounded;
    use Util.Beans.Objects;
 
-   type Address_Entry is new Meadowsweet.Inspectable_Bean with record
+   type Address_Entry is new Meadowsweet.Beans.Inspectable_Bean with record
       Id : Natural;
       Given_Name : Unbounded_String;
       Family_Name : Unbounded_String;

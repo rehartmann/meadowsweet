@@ -13,7 +13,7 @@ package Invoice_DB is
    use Util.Beans.Objects;
 
    type Customer is new Util.Beans.Basic.Bean
-     and Meadowsweet.Inspectable_Bean with record
+     and Meadowsweet.Beans.Inspectable_Bean with record
       Id : Natural := 0;
       Name : Unbounded_String;
    end record;
@@ -46,7 +46,7 @@ package Invoice_DB is
    procedure Delete_Customer (Id : Positive);
 
    type Invoice is new Meadowsweet.Beans.Composite_Bean
-     and Meadowsweet.Inspectable_Bean with record
+     and Meadowsweet.Beans.Inspectable_Bean with record
       Id : Natural := 0;
       Recipient : aliased Customer;
       Items : aliased Util.Beans.Objects.Vectors.Vector_Bean;
@@ -86,7 +86,7 @@ package Invoice_DB is
    procedure Delete_Invoice (Id : Positive);
 
    type Item is new Util.Beans.Basic.Bean
-     and Meadowsweet.Inspectable_Bean with record
+     and Meadowsweet.Beans.Inspectable_Bean with record
       Id : Natural := 0;
       Invoice_Id : Natural;
       Product : Unbounded_String;

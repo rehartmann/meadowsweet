@@ -10,19 +10,20 @@ package body Invoice_Actions is
      (Request : in out Servlet.Requests.Request'Class;
       Response : in out Servlet.Responses.Response'Class) is
       pragma Unreferenced (Request);
-      Entries : Customers;
+      Entries : aliased Customers;
    begin
       Entries.Customers := Invoice_DB.Get_All;
-      Renderer.Render_Response ("views/customers-index.html", Entries, Response);
+      Renderer.Render_Response ("views/customers-index.html", Entries'Access,
+                                Response);
    end Customers_Index;
 
    procedure Customers_New_Form
      (Request : in out Servlet.Requests.Request'Class;
       Response : in out Servlet.Responses.Response'Class) is
       pragma Unreferenced (Request);
-      New_Entry : Customer;
+      New_Entry : aliased Customer;
    begin
-      Renderer.Render_Response ("views/customers-new.html", New_Entry, Response);
+      Renderer.Render_Response ("views/customers-new.html", New_Entry'Access, Response);
    end Customers_New_Form;
 
    function Get_Customer (Request : Servlet.Requests.Request'Class)
@@ -50,13 +51,14 @@ package body Invoice_Actions is
       Response : in out Servlet.Responses.Response'Class)
    is
       Id : Positive;
-      C : Customer;
+      C : aliased Customer;
       Found : Boolean;
    begin
       Id := Positive'Value (Meadowsweet.Get_Path_Parameter (Request, "id"));
       Invoice_DB.Get (Id, C, Found);
       if Found then
-         Renderer.Render_Response ("views/customers-show.html", C, Response);
+         Renderer.Render_Response ("views/customers-show.html", C'Access,
+                                   Response);
       else
          Response.Send_Error (Servlet.Responses.SC_NOT_FOUND);
       end if;
@@ -131,19 +133,20 @@ package body Invoice_Actions is
      (Request : in out Servlet.Requests.Request'Class;
       Response : in out Servlet.Responses.Response'Class) is
       pragma Unreferenced (Request);
-      New_Entry : Invoice;
+      New_Entry : aliased Invoice;
    begin
-      Renderer.Render_Response ("views/invoices-new.html", New_Entry, Response);
+      Renderer.Render_Response ("views/invoices-new.html", New_Entry'Access,
+                                Response);
    end Invoices_New_Form;
 
    procedure Invoices_Index
      (Request : in out Servlet.Requests.Request'Class;
       Response : in out Servlet.Responses.Response'Class) is
       pragma Unreferenced (Request);
-      Entries : Invoices;
+      Entries : aliased Invoices;
    begin
       Entries.Invoices := Invoice_DB.Get_All;
-      Renderer.Render_Response ("views/invoices-index.html", Entries,
+      Renderer.Render_Response ("views/invoices-index.html", Entries'Access,
                                 Response);
    end Invoices_Index;
 
@@ -170,11 +173,12 @@ package body Invoice_Actions is
       Response : in out Servlet.Responses.Response'Class)
    is
       Id : Positive;
-      Inv : Invoice;
+      Inv : aliased Invoice;
    begin
       Id := Positive'Value (Meadowsweet.Get_Path_Parameter (Request, "id"));
       Invoice_DB.Get (Id, Inv);
-      Renderer.Render_Response ("views/invoices-show.html", Inv, Response);
+      Renderer.Render_Response ("views/invoices-show.html", Inv'Access,
+                                Response);
    exception
       when Constraint_Error =>
          Response.Send_Error (Servlet.Responses.SC_NOT_FOUND);
@@ -194,12 +198,12 @@ package body Invoice_Actions is
    procedure Items_New_Form
      (Request : in out Servlet.Requests.Request'Class;
       Response : in out Servlet.Responses.Response'Class) is
-      New_Item : Item;
+      New_Item : aliased Item;
    begin
       New_Item.Invoice_Id := Positive'Value
         (Request.Get_Parameter ("invoice-id"));
       Renderer.Render_Response ("views/items-new.html",
-                                New_Item,
+                                New_Item'Access,
                                 Response);
    end Items_New_Form;
 
@@ -219,19 +223,19 @@ package body Invoice_Actions is
       Response : in out Servlet.Responses.Response'Class)
    is
       Source : Item;
-      Inv : Invoice;
+      Inv : aliased Invoice;
    begin
       Get_Item (Request, Source);
       Invoice_DB.Insert (Source);
       Invoice_DB.Get (Source.Invoice_Id, Inv);
-      Renderer.Render_Response ("views/invoices-show.html", Inv, Response);
+      Renderer.Render_Response ("views/invoices-show.html", Inv'Access, Response);
    end Items_Create;
 
    procedure Items_Edit
      (Request : in out Servlet.Requests.Request'Class;
       Response : in out Servlet.Responses.Response'Class)
    is
-      Source : Item;
+      Source : aliased Item;
    begin
       Source.Invoice_Id := Positive'Value
         (Meadowsweet.Get_Path_Parameter (Request, "invoice-id"));
@@ -239,7 +243,7 @@ package body Invoice_Actions is
         (Meadowsweet.Get_Path_Parameter (Request, "item-id"));
       Source.Product := To_Unbounded_String (Request.Get_Parameter ("product"));
       Source.Quantity := Positive'Value (Request.Get_Parameter ("quantity"));
-      Renderer.Render_Response ("views/items-edit.html", Source, Response);
+      Renderer.Render_Response ("views/items-edit.html", Source'Access, Response);
    end Items_Edit;
 
    procedure Items_Update
@@ -247,7 +251,7 @@ package body Invoice_Actions is
       Response : in out Servlet.Responses.Response'Class)
    is
       Source : Item;
-      Inv : Invoice;
+      Inv : aliased Invoice;
    begin
       Source.Invoice_Id := Positive'Value
         (Meadowsweet.Get_Path_Parameter (Request, "invoice-id"));
@@ -257,7 +261,8 @@ package body Invoice_Actions is
       Source.Quantity := Positive'Value (Request.Get_Parameter ("quantity"));
       Invoice_DB.Update (Source);
       Invoice_DB.Get (Source.Invoice_Id, Inv);
-      Renderer.Render_Response ("views/invoices-show.html", Inv, Response);
+      Renderer.Render_Response ("views/invoices-show.html", Inv'Access,
+                                Response);
    end Items_Update;
 
    procedure Invoices_Item_Delete
@@ -270,11 +275,12 @@ package body Invoice_Actions is
       Invoice_Id : constant Positive
         := Positive'Value (Meadowsweet.Get_Path_Parameter (Request,
                                                            "invoice-id"));
-      Inv : Invoice;
+      Inv : aliased Invoice;
    begin
       Invoice_DB.Delete_Item (Item_Id);
       Invoice_DB.Get (Invoice_Id, Inv);
-      Renderer.Render_Response ("views/invoices-show.html", Inv, Response);
+      Renderer.Render_Response ("views/invoices-show.html", Inv'Access,
+                                Response);
    exception
       when Constraint_Error =>
          Response.Send_Error (Servlet.Responses.SC_NOT_FOUND);

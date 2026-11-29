@@ -146,17 +146,6 @@ package body Meadowsweet.Beans is
       This.Attributes.Include (Name, Value);
    end Set_Value;
 
-   function To_Object (Source : Util.Beans.Objects.Vectors.Vector_Bean)
-                       return Object
-   is
-      Objects : Object_Array (1 .. Integer (Source.Length));
-   begin
-      for I in Objects'Range loop
-         Objects (I) := Source (I);
-      end loop;
-      return To_Object (Objects);
-   end To_Object;
-
    function Get_Bean_Deep
      (B : in out Composite_Bean'Class;
       Name : String)

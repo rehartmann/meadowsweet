@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded;
 with Meadowsweet;
+with Meadowsweet.Beans;
 with Servlet.Requests;
 with Servlet.Responses;
 with Util.Beans.Objects;
@@ -10,7 +11,7 @@ package Invoice_Actions is
    use Ada.Strings.Unbounded;
    use Invoice_DB;
 
-   type Customers is new Meadowsweet.Inspectable_Bean with record
+   type Customers is new Meadowsweet.Beans.Inspectable_Bean with record
       Customers : Customer_Vectors.Vector;
    end record;
 
@@ -21,7 +22,7 @@ package Invoice_Actions is
                                   Name : String)
                                   return Util.Beans.Objects.Object;
 
-   type Invoices is new Meadowsweet.Inspectable_Bean with record
+   type Invoices is new Meadowsweet.Beans.Inspectable_Bean with record
       Invoices : Invoice_Vectors.Vector;
    end record;
 

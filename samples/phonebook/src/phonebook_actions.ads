@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded;
 with Meadowsweet;
+with Meadowsweet.Beans;
 with Servlet.Requests;
 with Servlet.Responses;
 with Util.Beans.Objects;
@@ -10,7 +11,7 @@ package Phonebook_Actions is
    use Ada.Strings.Unbounded;
    use Phonebook_DB;
 
-   type Address_Entries is new Meadowsweet.Inspectable_Bean with record
+   type Address_Entries is new Meadowsweet.Beans.Inspectable_Bean with record
       Addresses : Address_Entry_Vectors.Vector;
    end record;
 

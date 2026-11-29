@@ -67,7 +67,7 @@ package Meadowsweet.Persistence.Queries is
                     Limit : Integer;
                     Offset : Integer;
                     Mappings : Bean_Mappings;
-                    B : in out Meadowsweet.Inspectable_Bean'Class;
+                    B : in out Meadowsweet.Beans.Inspectable_Bean'Class;
                     Column_Count : out Positive)
                     return String;
 

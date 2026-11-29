@@ -5,6 +5,7 @@ with GNATCOLL.SQL.Exec;
 with GNATCOLL.Refcount;
 with Util.Beans.Basic;
 with Util.Beans.Objects;
+with Meadowsweet.Beans;
 
 package Meadowsweet.Persistence is
 
@@ -32,7 +33,7 @@ package Meadowsweet.Persistence is
    Null_Expression : constant Expression;
 
    type Bean_Factory is access function
-     return access Inspectable_Bean'Class;
+     return access Meadowsweet.Beans.Inspectable_Bean'Class;
 
    --  Returns a mapping of a bean property to a table column
    function Mapping
@@ -74,7 +75,7 @@ package Meadowsweet.Persistence is
      (DB : GNATCOLL.SQL.Exec.Database_Connection;
       Table_Name : String;
       Mappings : Bean_Mappings;
-      Bean : Meadowsweet.Inspectable_Bean'Class;
+      Bean : Meadowsweet.Beans.Inspectable_Bean'Class;
       Property_Path : String := "");
 
    --  Updates a single bean using the primary key.
@@ -83,7 +84,7 @@ package Meadowsweet.Persistence is
      (DB : GNATCOLL.SQL.Exec.Database_Connection;
       Table_Name : String;
       Mappings : Bean_Mappings;
-      Bean : Meadowsweet.Inspectable_Bean'Class;
+      Bean : Meadowsweet.Beans.Inspectable_Bean'Class;
       Property_Path : String := "");
 
    --  Deletes a single record using the primary ley.
@@ -95,7 +96,7 @@ package Meadowsweet.Persistence is
 
    generic
 
-      type Bean_Type is new Meadowsweet.Inspectable_Bean with private;
+      type Bean_Type is new Meadowsweet.Beans.Inspectable_Bean with private;
 
       Mappings : Bean_Mappings := No_Mappings;
 
@@ -227,7 +228,7 @@ private
       Element_Type => String);
 
    function Scalar_Properties
-     (B : Meadowsweet.Inspectable_Bean'Class)
+     (B : Meadowsweet.Beans.Inspectable_Bean'Class)
       return String_Vectors.Vector;
 
    function Get_Primary_Key (Mappings : Bean_Mappings;
@@ -243,7 +244,7 @@ private
                        return Boolean;
 
    procedure Free_Inspectable_Bean is new Ada.Unchecked_Deallocation
-     (Object => Meadowsweet.Inspectable_Bean'Class,
-      Name => Meadowsweet.Inspectable_Bean_Access);
+     (Object => Meadowsweet.Beans.Inspectable_Bean'Class,
+      Name => Meadowsweet.Beans.Inspectable_Bean_Access);
 
 end Meadowsweet.Persistence;

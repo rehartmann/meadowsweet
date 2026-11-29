@@ -12,7 +12,7 @@ package body Invoice_DB is
    use Meadowsweet.Persistence;
    use Meadowsweet.Persistence.Queries;
 
-   function Create_Customer return access Meadowsweet.Inspectable_Bean'Class is
+   function Create_Customer return access Meadowsweet.Beans.Inspectable_Bean'Class is
    begin
       return new Customer;
    end Create_Customer;
@@ -25,7 +25,7 @@ package body Invoice_DB is
           Property_Type => Util.Beans.Objects.TYPE_INTEGER,
           Is_Auto_Generated => True));
 
-   function Create_Item return access Meadowsweet.Inspectable_Bean'Class is
+   function Create_Item return access Meadowsweet.Beans.Inspectable_Bean'Class is
    begin
       return new Item;
    end Create_Item;
@@ -171,19 +171,10 @@ package body Invoice_DB is
    overriding function Get_Value (From : Invoice;
                                   Name : String)
                                   return Object is
-      Customer_Ptr : Customer_Access;
+   --   Customer_Ptr : Customer_Access;
    begin
       if Name = "id" then
          return To_Object (From.Id);
-      end if;
-      if Name = "recipient" then
-         Customer_Ptr := new Customer;
-         Customer_Ptr.all := From.Recipient;
-         return To_Object (Customer_Ptr, DYNAMIC);
-      end if;
-      if Name = "items" then
-         --  Convert vector to array
-         return Meadowsweet.Beans.To_Object (From.Items);
       end if;
       return Null_Object;
    end Get_Value;

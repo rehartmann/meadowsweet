@@ -1,8 +1,12 @@
 with Ada.Strings.Fixed;
+with Util.Beans.Objects;
+with Meadowsweet.Beans;
 
 package body Meadowsweet.Persistence.Queries is
 
    use Ada.Strings.Fixed;
+   use Util.Beans.Objects;
+   use Meadowsweet.Beans;
    use Meadowsweet.Persistence.Expression_Pointers;
 
    type String_Constant is new Expression_Impl with record
@@ -455,7 +459,7 @@ package body Meadowsweet.Persistence.Queries is
                       Ada.Strings.Left)
                     & '.',
                     Column_Count_Total));
-            Free_Inspectable_Bean (Joined_Bean);
+            Meadowsweet.Persistence.Free_Inspectable_Bean (Joined_Bean);
          end;
       end loop;
       Append (SQL, " FROM ");

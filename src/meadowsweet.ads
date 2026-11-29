@@ -14,9 +14,6 @@ package Meadowsweet is
 
    use Ada.Strings.Unbounded;
 
-   --  Only needed for Meadowsweet.JinTP
-   use Util.Beans.Objects;
-
    type Web_Context is limited private;
 
    --  Returns the value of the path parameter with the given name.
@@ -50,24 +47,6 @@ package Meadowsweet is
       Action : not null Action_Access);
 
    type String_Array is array (Positive range <>) of Unbounded_String;
-
-   --  This should be in Meadowsweet.Beans, but that would break Meadowsweet_Jintp,
-   --  and it's too early for a new Meadowsweet_Jintp release
-   type Inspectable_Bean is interface and Util.Beans.Basic.Readonly_Bean;
-
-   function Property_Names (This : Inspectable_Bean)
-                            return String_Array is abstract;
-
-   type Inspectable_Bean_Access is access all Inspectable_Bean'Class;
-
-   type Renderer is interface;
-
-   procedure Render_Response
-     (This : Renderer;
-      View : String;
-      Model : Inspectable_Bean'Class;
-      Response : in out Servlet.Responses.Response'Class)
-   is abstract;
 
 private
 

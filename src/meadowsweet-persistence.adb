@@ -4,7 +4,6 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Util.Beans.Objects.Vectors;
 with Meadowsweet.Persistence.Queries;
-with Meadowsweet.Beans;
 
 package body Meadowsweet.Persistence is
 
@@ -13,6 +12,7 @@ package body Meadowsweet.Persistence is
    use Ada.Strings.Fixed;
    use Ada.Containers;
    use Util.Beans.Basic;
+   use Util.Beans.Objects;
    use Util.Beans.Objects.Vectors;
    use Meadowsweet.Beans;
 
@@ -397,7 +397,7 @@ package body Meadowsweet.Persistence is
      (DB : Database_Connection;
       Table_Name : String;
       Mappings : Bean_Mappings;
-      Bean : Meadowsweet.Inspectable_Bean'Class;
+      Bean : Meadowsweet.Beans.Inspectable_Bean'Class;
       Property_Path : String := "")
    is
       Property_Names : constant Meadowsweet.String_Array := Bean.Property_Names;
@@ -499,7 +499,7 @@ package body Meadowsweet.Persistence is
      (DB : Database_Connection;
       Table_Name : String;
       Mappings : Bean_Mappings;
-      Bean : Meadowsweet.Inspectable_Bean'Class;
+      Bean : Meadowsweet.Beans.Inspectable_Bean'Class;
       Property_Path : String := "")
    is
       Property_Names : constant Meadowsweet.String_Array := Bean.Property_Names;

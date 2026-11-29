@@ -6,8 +6,26 @@ with Util.Beans.Objects.Vectors;
 
 package Meadowsweet.Beans is
 
+   use Util.Beans.Objects;
+
+   type Inspectable_Bean is interface and Util.Beans.Basic.Readonly_Bean;
+
+   function Property_Names (This : Inspectable_Bean)
+                            return String_Array is abstract;
+
+   type Inspectable_Bean_Access is access all Inspectable_Bean'Class;
+
+   type Renderer is interface;
+
+   procedure Render_Response
+     (This : Renderer;
+      View : String;
+      Model : not null access Inspectable_Bean'Class;
+      Response : in out Servlet.Responses.Response'Class)
+   is abstract;
+
    type Composite_Bean is abstract new Util.Beans.Basic.Bean
-     and Meadowsweet.Inspectable_Bean
+     and Inspectable_Bean
    with null record;
 
    --  Returns a reference to a child bean instead of a copy
@@ -16,7 +34,7 @@ package Meadowsweet.Beans is
       Name : String)
       return Util.Beans.Basic.Readonly_Bean_Access is abstract;
 
-   function Equals (Left, Right : in out Meadowsweet.Inspectable_Bean'Class)
+   function Equals (Left, Right : in out Inspectable_Bean'Class)
                     return Boolean;
 
    --  Compares two objects, handling the case of composite bean objects
@@ -43,13 +61,10 @@ package Meadowsweet.Beans is
      (Left, Right : Vectors.Vector_Bean)
       return Boolean;
 
-   function Contains (Container : Vectors.Vector_Bean;
-                      Value : Object)
-                      return Boolean;
-
-         --  Converts a vector bean to an array object.
-   function To_Object (Source : Vectors.Vector_Bean)
-                       return Object;
+   function Contains
+     (Container : Vectors.Vector_Bean;
+      Value : Object)
+      return Boolean;
 
    function Get_Deep
      (B : in out Util.Beans.Basic.Readonly_Bean'Class;

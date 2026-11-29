@@ -1,5 +1,4 @@
 with Meadowsweet.Jintp;
-with Meadowsweet.Beans;
 
 package body Phonebook_Actions is
 
@@ -11,19 +10,21 @@ package body Phonebook_Actions is
      (Request : in out Servlet.Requests.Request'Class;
       Response : in out Servlet.Responses.Response'Class) is
       pragma Unreferenced (Request);
-      Entries : Address_Entries;
+      Entries : aliased Address_Entries;
    begin
       Entries.Addresses := Phonebook_DB.Get_All;
-      Renderer.Render_Response ("views/index.html", Entries, Response);
+      Renderer.Render_Response ("views/index.html", Entries'Access,
+                                Response);
    end Index;
 
    procedure New_Form
      (Request : in out Servlet.Requests.Request'Class;
       Response : in out Servlet.Responses.Response'Class) is
       pragma Unreferenced (Request);
-      New_Entry : Address_Entry;
+      New_Entry : aliased Address_Entry;
    begin
-      Renderer.Render_Response ("views/new.html", New_Entry, Response);
+      Renderer.Render_Response ("views/new.html", New_Entry'Access,
+                                Response);
    end New_Form;
 
    function Get_Address (Request : Servlet.Requests.Request'Class)
@@ -64,11 +65,11 @@ package body Phonebook_Actions is
    begin
       if not Ok then
          declare
-            Model : Meadowsweet.Beans.Dynamic_Bean;
+            Model : aliased Meadowsweet.Beans.Dynamic_Bean;
          begin
             Model.Set_Value ("address", To_Object (Address'Access, STATIC));
             Model.Set_Value ("message", To_Object (Message));
-            Renderer.Render_Response ("views/new.html", Model, Response);
+            Renderer.Render_Response ("views/new.html", Model'Access, Response);
             return;
          end;
       end if;
@@ -82,7 +83,7 @@ package body Phonebook_Actions is
       Response : in out Servlet.Responses.Response'Class)
    is
       Address : aliased Address_Entry;
-      Model : Meadowsweet.Beans.Dynamic_Bean;
+      Model : aliased Meadowsweet.Beans.Dynamic_Bean;
       Id : constant Positive
         := Positive'Value (Meadowsweet.Get_Path_Parameter (Request, "id"));
       Empty_Message : constant String := "";
@@ -90,7 +91,7 @@ package body Phonebook_Actions is
       Address := Phonebook_DB.Get (Id);
       Model.Set_Value ("address", To_Object (Address'Access, STATIC));
       Model.Set_Value ("message", To_Object (Empty_Message));
-      Renderer.Render_Response ("views/edit.html", Model, Response);
+      Renderer.Render_Response ("views/edit.html", Model'Access, Response);
    exception
       when Constraint_Error =>
          Response.Send_Error (Servlet.Responses.SC_NOT_FOUND);
@@ -101,11 +102,11 @@ package body Phonebook_Actions is
       Response : in out Servlet.Responses.Response'Class)
    is
       Id : Positive;
-      Address : Address_Entry;
+      Address : aliased Address_Entry;
    begin
       Id := Positive'Value (Meadowsweet.Get_Path_Parameter (Request, "id"));
       Address := Phonebook_DB.Get (Id);
-      Renderer.Render_Response ("views/show.html", Address, Response);
+      Renderer.Render_Response ("views/show.html", Address'Access, Response);
    exception
       when Constraint_Error =>
          Response.Send_Error (Servlet.Responses.SC_NOT_FOUND);
@@ -124,11 +125,12 @@ package body Phonebook_Actions is
       Address.Id := Id;
       if not Ok then
          declare
-            Model : Meadowsweet.Beans.Dynamic_Bean;
+            Model : aliased Meadowsweet.Beans.Dynamic_Bean;
          begin
             Model.Set_Value ("address", To_Object (Address'Access, STATIC));
             Model.Set_Value ("message", To_Object (Message));
-            Renderer.Render_Response ("views/edit.html", Model, Response);
+            Renderer.Render_Response ("views/edit.html", Model'Access,
+                                      Response);
          end;
          return;
       end if;
