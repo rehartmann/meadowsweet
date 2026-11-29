@@ -1,7 +1,6 @@
 with Ada.Containers;
 with Ada.Strings;
 with Ada.Strings.Fixed;
-with Ada.Text_IO;
 with Util.Beans.Objects.Vectors;
 with Meadowsweet.Persistence.Queries;
 
@@ -435,7 +434,7 @@ package body Meadowsweet.Persistence is
          end if;
       end loop;
       Append (Q, ')');
-      Ada.Text_IO.Put_Line ("SQL: " & To_String (Q));
+      --  Ada.Text_IO.Put_Line ("SQL: " & To_String (Q));
       declare
          P : constant Prepared_Statement :=
            Prepare (To_String (Q), On_Server => True);
@@ -952,7 +951,7 @@ package body Meadowsweet.Persistence is
             I : Positive := 1;
             Bean_Count : Natural := 0;
          begin
-            Ada.Text_IO.Put_Line ("SQL: " & SQL);
+            --  Ada.Text_IO.Put_Line ("SQL: " & SQL);
             if Limit_By_SQL then
                if Limit /= No_Limit then
                   Ext_Params (I) := +Limit;
