@@ -16,7 +16,7 @@ servletada_aws = "^1.8.1"
 
 [[depends-on]]
 meadowsweet = "*"
-meadowsweet_jintp = "*"
+meadowsweet_jintp = "~0.2.0"
 
 [[pins]]
 meadowsweet = { path = "../.." }

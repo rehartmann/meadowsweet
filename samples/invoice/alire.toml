@@ -18,10 +18,10 @@ servletada_aws = "^1.8.2"
 gnatcoll_postgres = "^25.0.0"
 
 [[depends-on]]
-meadowsweet = "~0.1.0"
+meadowsweet = "~0.2.0"
 
 [[depends-on]]
-meadowsweet_jintp = "~0.1.0"
+meadowsweet_jintp = "~0.2.0"
 
 [[pins]]
 meadowsweet = { path = "../.." }
